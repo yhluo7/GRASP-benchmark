@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.DS_Store
+result/
+results/
+logs/
+repo-docs/
+
+# AFS is obtained separately from the original authors.
+/compare_model/AAAI-2019-AFS-master/

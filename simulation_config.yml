@@ -1,0 +1,217 @@
+seed:
+  root_seed: 2026103100
+design:
+  rho:
+  - 0
+  - 0.2
+  - 0.5
+  bayes_risk:
+  - 0.15
+  - 0.25
+  calibration_n: 200000
+  calibration_block: 10000
+  replicates: 3
+  smoke:
+    n_train: 120
+    n_test: 160
+  cases:
+    A:
+      n_train: 500
+      n_test: 500
+      structure_id: A
+      s: 3
+    B:
+      n_train: 500
+      n_test: 500
+      structure_id: BC
+      s: 15
+    C:
+      n_train: 1000
+      n_test: 1000
+      structure_id: BC
+      s: 15
+    D:
+      n_train: 1000
+      n_test: 1000
+      structure_id: D
+      s: 19
+methods:
+  order:
+  - GRASP_GAMMA2
+  - BORUTA
+  - ADAPTIVE_GROUP_LASSO
+  - mySHAP
+  - PLAIN_GROUP_LASSO
+  - STABILITY_SELECTION
+  - AFS
+  - LASSO
+  - ELASTIC_NET
+  labels:
+    GRASP_GAMMA2: GRASP
+    BORUTA: Boruta
+    ADAPTIVE_GROUP_LASSO: Adaptive group LASSO
+    mySHAP: Direct SHAP
+    PLAIN_GROUP_LASSO: Plain group LASSO
+    STABILITY_SELECTION: Stability selection
+    AFS: AFS
+    ELASTIC_NET: Elastic net
+    LASSO: LASSO
+  regularization:
+    max_iter: 10000
+    tol: 1.0e-06
+    inner_folds: 5
+    random_state: 42
+    lambda_max_ratio: 1.0
+    lambda_min_ratio: 0.001
+    n_grid: 100
+    l1_ratio: 0.5
+    adaptive_epsilon: 0.001
+  teacher:
+    seed: 42
+    n_trials: 20
+    search_space:
+      n_estimators:
+      - 200
+      - 1000
+      - 50
+      max_depth:
+      - 5
+      - 100
+      - 2
+      learning_rate:
+      - 0.001
+      - 0.1
+      - log
+      subsample:
+      - 0.6
+      - 0.7
+      - 0.8
+      - 0.9
+      - 1
+      colsample_bytree:
+      - 0.6
+      - 0.7
+      - 0.8
+      - 0.9
+      - 1
+      gamma:
+      - 1
+      - 10
+      - 0.5
+      scale_pos_weight:
+      - 1
+      - 5
+      - 10
+      - 20
+      - 30
+      min_child_weight:
+      - 1
+      - 15
+      - 1
+  afs:
+    k_values:
+    - 10
+    - 50
+    - 100
+    seed: 48
+    train_step: 3000
+  stability_selection:
+    c_log10_min: -2.0
+    c_log10_max: 0.0
+    n_grid: 25
+    bootstrap_iterations: 100
+    sample_fraction: 0.5
+    threshold: 0.6
+    base_max_iter: 100
+    seed: 42
+  boruta:
+    trees: 200
+    max_depth: 5
+    max_iter: 50
+    perc: 100
+    alpha: 0.05
+    two_step: true
+    random_state: 42
+plot:
+  series: literature_meier
+  truth_unit: model_term
+  readout: selection
+  metric: support_f1
+  case_order:
+  - A
+  - B
+  - C
+  - D
+  risk_order:
+  - 0.15
+  - 0.25
+  rho_order:
+  - 0
+  - 0.2
+  - 0.5
+  show_values: true
+  digits: 2
+  color_limits:
+  - 0
+  - 1
+  palette:
+  - '#F7FCF0'
+  - '#CCEBC5'
+  - '#7BCCC4'
+  - '#2B8CBE'
+  - '#084081'
+  style:
+    font_family: Times New Roman
+    font_size: 10.5
+    width_in: 6.861111111111111
+    height_in: 10.25
+  export:
+    formats:
+    - pdf
+    - png
+    dpi: 600
+  publication_style:
+    enabled: true
+    mode: tau2_composite
+    group_gap_rows: 0.48
+    risk_gap: 0.28
+    mean_col_gap: 0.42
+    tile_border_linewidth: 0.75
+    highlight_column_max: false
+    highlight_panel_mean_max: true
+    highlight_grasp_row: true
+    show_panel_mean: true
+    include_range_panel: true
+    summary_readout: lr
+    summary_metric: auroc
+    colorbar_title: Mean support-set F1
+    colorbar_width_cm: 5.5
+    colorbar_height_cm: 0.28
+    role_font_sizes:
+      panel_title: 10.5
+      method_label: 10.5
+      heatmap_cell: 9.5
+      axis_title: 10.0
+      axis_text: 9.0
+      scatter_label: 9.0
+      annotation: 8.5
+    method_colors:
+      GRASP_GAMMA2: '#084081'
+      BORUTA: '#558844'
+      ADAPTIVE_GROUP_LASSO: '#EE3377'
+      mySHAP: '#009988'
+      PLAIN_GROUP_LASSO: '#0077BB'
+      STABILITY_SELECTION: '#7733AA'
+      AFS: '#CC3311'
+      ELASTIC_NET: '#B59B00'
+      LASSO: '#7F7F7F'
+  highlight_method: GRASP_GAMMA2
+readout:
+  lr:
+    C: 1.0
+    penalty: l2
+    fit_intercept: true
+    solver: lbfgs
+    max_iter: 5000
+    tol: 1.0e-05
+    random_state: 42
