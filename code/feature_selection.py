@@ -1,4 +1,4 @@
-"""Feature selection for the categorical-factor simulation benchmark."""
+
 
 import json
 import os
@@ -63,7 +63,7 @@ def suggest_xgb_params(trial, cfg):
 
 
 def import_afs_modules():
-    """Load the separately obtained AFS modules from the local dependency path."""
+
     import importlib.util
 
     if AFS_PATH in sys.path:
@@ -250,7 +250,7 @@ def _selection_data(X, y, feature_mapping):
 
 
 def official_stability_class():
-    """Import the vendored implementation with compatibility aliases for older sklearn paths."""
+
     package_root = str(Path(__file__).resolve().parents[1] / "compare_model")
     if package_root not in sys.path:
         sys.path.insert(0, package_root)
@@ -330,7 +330,7 @@ class XGBTeacherCache:
             matrix, pred_contribs=True, approx_contribs=False
         )
         contributions = np.asarray(raw_contributions, float)
-        # Exclude the SHAP bias column before averaging absolute contributions.
+
         columns = np.mean(np.abs(contributions[:, :-1]), axis=0)
         scores = [
             float(columns[[X.columns.get_loc(c) for c in members]].mean())
@@ -603,7 +603,7 @@ def _select_native(
                     for g in groups
                 ]
             )
-            # Preserve the penalty scale by normalizing inverse ridge group norms.
+
             weights /= weights.mean()
         if method not in GRASP_METHODS:
             for i, (g, w) in enumerate(zip(groups, weights)):
@@ -712,7 +712,7 @@ def _select_native(
                 valid_inner_folds=5,
             )
         )
-    # Candidate order gives stronger penalties priority in exact loss ties.
+
     best = min(
         range(len(candidates)), key=lambda i: (candidates[i]["mean_validation_loss"], i)
     )
@@ -922,7 +922,7 @@ class SelectionResult:
 
 
 def select_features(X, y, mapping, method, options, *, teacher_cache=None):
-    """Fit one selector and expose its scientific diagnostics in a typed result."""
+
     if options["afs"]["seed"] != 48 or options["afs"]["train_step"] != 3000:
         raise ValueError("The AFS benchmark requires seed 48 and 3000 training updates")
     cache = teacher_cache if teacher_cache is not None else XGBTeacherCache(options)

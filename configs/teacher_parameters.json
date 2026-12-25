@@ -1,0 +1,12 @@
+{
+  "n_estimators": 650,
+  "max_depth": 83,
+  "learning_rate": 0.0064307871279784224,
+  "subsample": 0.6,
+  "colsample_bytree": 0.7,
+  "gamma": 3.5,
+  "scale_pos_weight": 1,
+  "min_child_weight": 8,
+  "random_state": null,
+  "n_jobs": null
+}

@@ -1,4 +1,4 @@
-"""Model-term recovery and Monte Carlo summaries used by the benchmark."""
+
 
 import numpy as np
 import pandas as pd
@@ -58,7 +58,7 @@ def mc_interval(values):
     mean = float(values.mean()) if n else None
     sd = float(values.std(ddof=1)) if n >= 2 else None
     half = float(t.ppf(0.975, n - 1) * sd / np.sqrt(n)) if n >= 2 else None
-    # Keep the original t limits, including limits outside the metric's range.
+
     return dict(
         n=n,
         mean=mean,

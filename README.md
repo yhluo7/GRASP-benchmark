@@ -1,91 +1,103 @@
-# GRASP simulation benchmark
+# GRASP feature selection and COPD prognostic analyses
 
-This repository accompanies the categorical-factor simulation benchmark of nine feature-selection methods. It generates datasets with known model-term support, selects features using training data, evaluates support recovery and test-set prediction, and draws the six-panel figure in our manuscript.
+## Environments
 
-## Installation
-
-The benchmark uses Python 3.9 and R 4.5 on Linux.
+Use Python 3.9 for the Linux simulation, NHANES selection, LR/Cox evaluation and predictor-set comparisons:
 
 ```bash
 python3.9 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-main.txt
 ```
 
-Install the R packages `ggplot2`, `patchwork`, `ggrepel`, `yaml`, and `pdftools`. PDF export uses Cairo and installed Times New Roman regular, bold, and italic fonts.
+R scripts use R 4.5.0 and Times New Roman. Package versions are in `requirements-R.txt`. Install them in a dedicated library:
 
-### AFS dependency
+```r
+install.packages("remotes")
+deps <- read.delim("requirements-R.txt", comment.char = "#", check.names = FALSE)
+platform <- if (.Platform$OS.type == "windows") "Windows" else "Linux"
+for (i in seq_len(nrow(deps))) {
+  remotes::install_version(deps$package[i], version = deps[[platform]][i], upgrade = "never")
+}
+```
 
-AFS was introduced by Gui, Ge, and Hu in *AFS: An Attention-based Mechanism
-for Supervised Feature Selection* (AAAI 2019). Its source is maintained by
-the original authors at [upup123/AAAI-2019-AFS](https://github.com/upup123/AAAI-2019-AFS).
-The AFS source files are not distributed with this repository. Before running
-the complete nine-method benchmark, obtain them directly from the authors:
+For AFS, prepare the authors' source separately:
 
 ```bash
 python code/prepare_afs.py
 ```
 
-This command downloads only `model.py` and `utils.py` from upstream commit
-`6e16db77f5ac2c5ad9fe031b2b5b11624236c54c` and prepares them under
-`compare_model/AAAI-2019-AFS-master/`, which is excluded from Git tracking.
-The preparation retains the TensorFlow compatibility changes used in this
-benchmark: TensorFlow 1 graph APIs through `tf.compat.v1`, the Keras L2
-regularizer, flat optimizer variable lists, and configurable test sessions.
-It also omits the unused matplotlib example helper. These changes are needed
-because the unmodified upstream files use older TensorFlow APIs.
+This retrieves `model.py` and `utils.py` from [upup123/AAAI-2019-AFS](https://github.com/upup123/AAAI-2019-AFS), commit `6e16db77f5ac2c5ad9fe031b2b5b11624236c54c`, with the TensorFlow compatibility changes documented in the preparation script. The downloaded directory is ignored by Git. Vendored Stability Selection retains its BSD license in `compare_model/stability_selection/`.
 
-To run a subset without AFS, specify methods explicitly, for example
-`--methods GRASP_GAMMA2 LASSO`. 
+## Prepared data and paths
 
-## Running the benchmark
+See the [Harmonized NHANES dataset](https://www.medrxiv.org/content/10.1101/2023.02.06.23284573v1) for the NHANES source description. UK Biobank data require [approved access](https://www.ukbiobank.ac.uk/use-our-data/apply-for-access/). 
 
-All settings are in `simulation_config.yml`. The formal design contains 24 conditions with three independent replicates: 72 datasets and 648 selections. Each selected feature set is evaluated using a logistic regression (LR) model with fixed settings. Each dataset also has an all-features LR and an oracle-probability reference.
+Run commands from the repository root. Fill the empty input paths in `configs/nhanes.yml` and `configs/clinical_model_config.json`. 
+
+- **NHANES matrices:** `data_dir` in the YAML and `paths.nhanes` in the clinical JSON must point to the same prepared split. Supply `X_train_processed5.csv`, `X_val_processed5.csv`, `X_train_raw5.csv` and `X_val_raw5.csv`. Raw files retain the prepared binary coding before scaling. Encoded columns use `num__<variable>` or `cat__<variable>_<level>`, in identical order across the corresponding train/test matrices.
+- **Outcomes and row alignment:** supply `y_train5.csv`/`y_test5.csv` with the single column `y5` (0/1 five-year all-cause mortality), `time_train5.csv`/`time_test5.csv` with `PERMTH_INT` (months), and `SEQN_train5.csv`/`SEQN_test5.csv` with one unique ID column. Every file within a split must have the same participant order. Training and test IDs must be disjoint. Clinical five-year probability analyses require complete five-year outcomes, with survivors followed to 60 months. NHANES subgroup analysis expects the ID header `SEQN_new`.
+- **Dictionaries and SHAP:** YAML `dictionary` and JSON `paths.visual_dictionary` identify Excel files with `Feature` and `Display_Name` columns. `Feature` contains original variable names matching the encoded groups. `shap_file` is the generated `feature_shap_result.csv`, update it when changing `paths.shap_output`.
+- **NHANES subgroups:** `paths.nhanes_demographics` is a CSV with `SEQN_new`, `SDDSRVYR`, `RIDAGEYR`, `RIAGENDR` and `RIDRETH1`. `paths.nhanes_smoking` has `SEQN_new`, `SDDSRVYR` and `SMQ020`. IDs and survey cycles must match.
+- **UKB validation:** `paths.ukb_processed` and `paths.ukb_raw` are row-aligned CSVs with the ten named clinical predictors (`Age`, `Cancer`, `Gender`, `HF`, `LP`, `MCHC`, `Pulse`, `RBC`, `RCDW`, `Basophil_count`), plus `time` and `death`. The processed matrix uses the NHANES training transformations; the raw matrix supplies unscaled predictors and `BMI`, `MMRC`, `Fev1` (percent predicted) and `MWD` (metres) for BODE/updated BODE/ADO. Clinical binary coding is Male/Yes=1 and Female/No=0; NHANES dummy-to-clinical mappings and continuous cutpoints are defined in the JSON. BASO's clinical bin boundary is 0. Do not rescale using the UKB cohort.
+- **UKB subgroups:** `paths.ukb_subgroups` is a CSV with `row_index` equal to 1 through the UKB row count, row anchors `Age`, `Gender`, `time`, `death`, and fields `p21000_i0` and `p20116_i0`. It must preserve validation row order. Keep UKB participant files and their analysis outputs in the authorized local environment.
+
+Models, scores, fold selections, SHAP summaries and plot data are generated by the commands below. `paths.nhanes_output`, `paths.ukb_output` and `paths.subgroup_output` control clinical outputs; the YAML `output_dir` controls feature-selection/evaluation outputs. 
+
+## NHANES selection and explanation
+
+The default analysis has nine comparators and six GRASP settings (τ=1, 2, 3, 4, 5, 10). `reference` in `configs/nhanes.yml` is the single comparison reference (τ=2). Outer/inner splits use five folds and seed 42; regularized methods use 100 relative λ candidates. Each XGBoost teacher uses only its training subset, with 20 Optuna trials.
+
+```bash
+python code/nhanes/run_selection.py --config configs/nhanes.yml --check-only
+python code/nhanes/run_selection.py --config configs/nhanes.yml
+python code/nhanes/evaluate_test.py --config configs/nhanes.yml
+```
+
+The SHAP analysis was performed in a separate Python environment using the package versions listed in requirements-clinical.txt.
+Holding the prepared NHANES data, obtain the SHAP results as follows:
+
+```bash
+python code/nhanes/explain_shap.py --config configs/clinical_model_config.json --check-only
+python code/nhanes/explain_shap.py --config configs/clinical_model_config.json
+```
+
+SHAP trains and explains the development data, using `configs/teacher_parameters.json` with null `random_state` and `n_jobs` unless explicitly overridden. Background/explanation sampling and LOWESS settings are retained. It saves mean absolute SHAP, LOWESS curves, cutpoint review and figures to `paths.shap_output`. 
+
+## Quality, comparisons and plots
+
+Generate SHAP before feature-quality analysis. Run predictor-set comparison in the LR/Cox environment after the GRASP intersection exists:
+
+```bash
+Rscript code/nhanes/feature_quality.R --config configs/nhanes.yml
+python code/nhanes/compare_methods.py --config configs/nhanes.yml
+python code/nhanes/compare_predictor_sets.py --config configs/nhanes.yml --clinical-config configs/clinical_model_config.json
+Rscript code/nhanes/plot_selection.R --config configs/feature_plots.yml
+Rscript code/nhanes/pareto_frontier.R --config configs/nhanes.yml
+```
+
+Feature-plot settings read `analysis_config` to locate the same YAML output directory. Evaluation tables stay in `evaluation/`, selection files in `fea_num/` and `stability_indice/`, and statistical tables in `comparison/`. 
+
+## Clinical models and external validation
+
+```bash
+Rscript code/clinical/fit_nhanes_models.R --config configs/clinical_model_config.json --check-only
+Rscript code/clinical/fit_nhanes_models.R --config configs/clinical_model_config.json
+Rscript code/clinical/validate_ukb.R --config configs/clinical_model_config.json
+Rscript code/clinical/nhanes_subgroup_analysis.R --config configs/clinical_model_config.json
+Rscript code/clinical/ukb_subgroup_analysis.R --config configs/clinical_model_config.json
+Rscript code/clinical/summarize_subgroups.R --config configs/clinical_model_config.json
+```
+
+## Simulation benchmark
+
+The simulation generates 24 conditions × three replicates (72 datasets), compares nine methods and produces six figure panels. It follows Meier, van de Geer and Buhlmann (2008), doi:10.1111/j.1467-9868.2007.00627.x.
 
 ```bash
 python code/run_simulation.py --workers 3 --output results/formal
 python code/run_simulation.py --workers 3 --resume --output results/formal
 python code/run_simulation.py --aggregate-only --output results/formal
-```
-
-Use `--scenario`, `--replicate`, `--max-tasks`, and `--methods` to select work:
-
-```bash
-python code/run_simulation.py --scenario A_rho050_risk025 --replicate 1 --methods GRASP_GAMMA2 LASSO --output results/subset
-```
-
-`--resume` reuses readable completed selection and readout files. If a selection succeeded but its LR readout failed or is missing, only the readout is repeated. Failed methods are reported and the remaining methods continue. A command returns a nonzero exit code if any requested computation fails. Use a new output directory after changing scientific settings. Run one simulation or aggregation command per output directory at a time; `--workers` controls parallel datasets within that command.
-
-
-## Simulation design
-
-The signal structures adapt the categorical-factor benchmark of Meier, van de Geer, and Buhlmann (2008), *The group lasso for logistic regression*, doi:10.1111/j.1467-9868.2007.00627.x. Nine four-level factors are generated from correlated Gaussian variables and encoded using sum-to-zero contrasts. Nine main effects and 36 two-factor interactions form 45 model-term groups and 351 columns.
-
-Settings A-D have 3, 15, 15, and 19 true terms. A/B use 500 training and 500 test observations; C/D use 1000 each. Correlations are 0, 0.2, and 0.5; target Bayes risks are 0.15 and 0.25. Fixed independent random streams and blockwise Monte Carlo calibration determine the signal scale.
-
-## Outputs
-
-Each `tasks/<task_id>/data/` directory contains training and test data, true probabilities, true model terms, and the column-to-term mapping. `methods/<method>/` contains selected columns, selector diagnostics, selection metrics, test predictions, and readout metrics. `reference/` contains all-features and oracle results.
-
-The resulting tables are:
-
-- `selection_metrics.csv`: replicate-level model-term recovery.
-- `prediction_metrics.csv`: replicate-level LR performance.
-- `reference_metrics.csv`: all-features LR and oracle performance.
-- `status.csv`: selection and readout completion by task and method.
-- `summary.csv`: Monte Carlo summaries of all metrics.
-
-## Plotting
-
-```bash
 Rscript --vanilla code/plot_heatmap.R --result-dir results/formal
 ```
 
-The default output is `<result-dir>/figures`. Panels a-d show condition-level support F1 and setting means. Panel e compares overall recovery with test LR AUROC. Panel f shows setting-level F1 ranges and mean condition ranks. Rows are ordered by equally weighted mean F1 over conditions; GRASP is highlighted by its method ID. Preliminary figures use available conditions and adapt the prediction-panel axes when needed.
-
-
-## Code and license
-
-`code/run_simulation.py` handles execution and resumption, `data_generation.py` generates the data, `feature_selection.py` implements the selectors, `solver.py` fits regularized logistic models, `metrics.py` summarizes results, and `plot_heatmap.R` creates the figure.
-
-`compare_model/stability_selection/` contains the stability-selection implementation and its accompanying license notices. AFS is obtained separately from the original authors as described above. The repository MIT license applies to project-authored code; third-party components remain subject to their own terms.
+Use `--scenario`, `--replicate`, `--methods` and `--max-tasks` to select simulation work.

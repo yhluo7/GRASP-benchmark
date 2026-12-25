@@ -1,0 +1,24 @@
+
+data_dir: ""
+output_dir: results/nhanes
+
+
+dictionary: ""
+shap_file: results/shap/feature_shap_result.csv
+reference: GRASP_GAMMA2
+methods:
+- GRASP
+- GRASP_GAMMA2
+- GRASP_GAMMA3
+- GRASP_GAMMA4
+- GRASP_GAMMA5
+- GRASP_GAMMA10
+- LASSO_LOGISTIC
+- mySHAP
+- LASSOCOX
+- AFS
+- PLAIN_GROUP_LASSO
+- ADAPTIVE_GROUP_LASSO
+- ELASTIC_NET
+- STABILITY_SELECTION
+- BORUTA

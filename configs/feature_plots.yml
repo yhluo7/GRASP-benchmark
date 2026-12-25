@@ -1,0 +1,401 @@
+analysis_config: configs/nhanes.yml
+data:
+
+  year: 5
+  prediction_source: five_fold_holdout
+
+methods:
+  order:
+  - GRASP
+  - GRASP_GAMMA2
+  - GRASP_GAMMA3
+  - GRASP_GAMMA4
+  - GRASP_GAMMA5
+  - GRASP_GAMMA10
+  - LASSO_LOGISTIC
+  - mySHAP
+  - LASSOCOX
+  - AFS
+  - PLAIN_GROUP_LASSO
+  - ADAPTIVE_GROUP_LASSO
+  - ELASTIC_NET
+  - STABILITY_SELECTION
+  - BORUTA
+
+  labels:
+    GRASP: GRASP
+    GRASP_GAMMA2: GRASP (gamma=2)
+    GRASP_GAMMA3: GRASP (gamma=3)
+    GRASP_GAMMA4: GRASP (gamma=4)
+    GRASP_GAMMA5: GRASP (gamma=5)
+    GRASP_GAMMA10: GRASP (gamma=10)
+    LASSO_LOGISTIC: LASSO
+    mySHAP: SHAP
+    LASSOCOX: Cox LASSO
+    AFS: AFS
+    PLAIN_GROUP_LASSO: PLAIN GROUP LASSO
+    ADAPTIVE_GROUP_LASSO: ADAPTIVE GROUP LASSO
+    ELASTIC_NET: ELASTIC NET
+    STABILITY_SELECTION: STABILITY SELECTION
+    BORUTA: BORUTA
+  colors:
+    GRASP: '#4477AA'
+    GRASP_GAMMA2: '#228833'
+    GRASP_GAMMA3: '#A6761D'
+    GRASP_GAMMA4: '#0072B2'
+    GRASP_GAMMA5: '#AA3377'
+    GRASP_GAMMA10: '#CCBB44'
+    LASSO_LOGISTIC: '#888888'
+    mySHAP: '#009988'
+    LASSOCOX: '#EE7733'
+    AFS: '#CC3311'
+    PLAIN_GROUP_LASSO: '#0077BB'
+    ADAPTIVE_GROUP_LASSO: '#EE3377'
+    ELASTIC_NET: '#BBBB00'
+    STABILITY_SELECTION: '#7733AA'
+    BORUTA: '#558844'
+prediction:
+  readouts:
+  - LogisticRegression
+statistics:
+  show_significance: true
+  prediction_interval: patient_jackknife
+  quality_interval: delete_one_fold_jackknife_t
+  quality_test: none
+  prediction_test: paired_patient_jackknife
+  p_adjust: BH
+  significance_levels:
+  - 0.05
+  - 0.01
+  - 0.001
+  significance_labels:
+  - '*'
+  - '**'
+  - '***'
+panels:
+  classification:
+  - AUC
+  - BRIER
+  - MCC
+  quality:
+  - SHAP
+  - COR
+  - VIF
+  selection:
+  - ORIGINAL_FEATURE_COUNT
+  - ASM
+  - JI
+  survival:
+  - CINDEX
+  - AUC_5YR
+  - IPCWBRIER
+metrics:
+  AUC:
+    title: AUROC
+    limits: null
+    breaks: null
+  BRIER:
+    title: Brier score
+    limits: null
+    breaks: null
+  MCC:
+    title: Matthews correlation coefficient
+    limits: null
+    breaks: null
+  SHAP:
+    title: Average Shapley Value
+    limits: null
+    breaks: null
+  COR:
+    title: Average correlation
+    limits: null
+    breaks: null
+  VIF:
+    title: Average variance inflation factor
+    limits:
+    - 0.1
+    - 100
+    breaks:
+    - 0.1
+    - 1
+    - 10
+    - 100
+  ORIGINAL_FEATURE_COUNT:
+    title: Selected variables
+    limits: null
+    breaks: null
+  ASM:
+    title: Adjusted stability measure
+    limits: null
+    breaks: null
+  JI:
+    title: Jaccard index
+    limits: null
+    breaks: null
+  CINDEX:
+    title: C-index
+    limits: null
+    breaks: null
+  AUC_5YR:
+    title: Time-dependent AUROC at 60 months
+    limits: null
+    breaks: null
+  IPCWBRIER:
+    title: IPCW integrated Brier score
+    limits: null
+    breaks: null
+style:
+  orientation: horizontal
+  font_family: Times New Roman
+  font_size: 24
+  legend_position: none
+  width_in: 18
+  height_min_in: 4
+  height_base_in: 2
+  height_per_method_in: 0.4
+  label_wrap: 28
+  axis_text_size: 24
+  title_size: 28
+  legend_text_size: 24
+  annotation_size: 24
+  title_wrap: 22
+export:
+  formats:
+  - pdf
+  - png
+  dpi: 600
+  individual_panels: false
+grasp_labels:
+  symbol: τ
+  values:
+    GRASP: 1
+    GRASP_GAMMA2: 2
+    GRASP_GAMMA3: 3
+    GRASP_GAMMA4: 4
+    GRASP_GAMMA5: 5
+    GRASP_GAMMA10: 10
+views:
+  othercompare:
+    enabled: true
+
+    comparator_methods:
+    - PLAIN_GROUP_LASSO
+    - ADAPTIVE_GROUP_LASSO
+    - LASSO_LOGISTIC
+    - LASSOCOX
+    - ELASTIC_NET
+    - STABILITY_SELECTION
+    - BORUTA
+    - mySHAP
+    - AFS
+  selfcompare:
+    enabled: true
+    methods:
+    - GRASP
+    - GRASP_GAMMA2
+    - GRASP_GAMMA3
+    - GRASP_GAMMA4
+    - GRASP_GAMMA5
+    - GRASP_GAMMA10
+
+publication_style:
+
+
+
+
+
+
+
+
+  labels:
+    PLAIN_GROUP_LASSO: Plain group LASSO
+    ADAPTIVE_GROUP_LASSO: Adaptive group LASSO
+    LASSOCOX: Cox LASSO
+    ELASTIC_NET: Elastic net
+    STABILITY_SELECTION: Stability selection
+    BORUTA: Boruta
+    mySHAP: Direct SHAP
+    AFS: AFS
+    LASSO_LOGISTIC: LASSO
+  width_pt: 494.0
+  quality_height_pt:
+    othercompare: 216
+    selfcompare: 172
+  row_height_pt:
+    othercompare: 184
+    selfcompare: 148
+  style:
+    font_size: 12
+    axis_text_size: 12
+    title_size: 12
+    annotation_size: 12
+    font_family: Times New Roman
+  metrics:
+    AUC:
+      title: AUROC
+      limits:
+      - 0.5
+      - 1
+      breaks:
+      - 0.5
+      - 0.75
+      - 1
+      tick_labels:
+      - '0.5'
+      - '0.75'
+      - '1.0'
+    BRIER:
+      title: Brier score
+      limits:
+      - 0
+      - 0.14
+      breaks:
+      - 0
+      - 0.05
+      - 0.1
+      tick_labels:
+      - '0'
+      - '0.05'
+      - '0.10'
+    MCC:
+      title: 'Matthews correlation
+
+        coefficient'
+      limits:
+      - 0
+      - 0.55
+      breaks:
+      - 0
+      - 0.25
+      - 0.5
+      tick_labels:
+      - '0'
+      - '0.25'
+      - '0.5'
+    CINDEX:
+      title: C-index
+      limits:
+      - 0.5
+      - 1
+      breaks:
+      - 0.5
+      - 0.75
+      - 1
+      tick_labels:
+      - '0.5'
+      - '0.75'
+      - '1.0'
+    AUC_5YR:
+      title: 'Time-dependent
+
+        AUROC at 60 months'
+      limits:
+      - 0.5
+      - 1
+      breaks:
+      - 0.5
+      - 0.75
+      - 1
+      tick_labels:
+      - '0.5'
+      - '0.75'
+      - '1.0'
+    IPCWBRIER:
+      title: 'IPCW integrated
+
+        Brier score'
+      limits:
+      - 0
+      - 0.08
+      breaks:
+      - 0
+      - 0.04
+      - 0.08
+      tick_labels:
+      - '0'
+      - '0.04'
+      - '0.08'
+    SHAP:
+      title: 'Average absolute
+
+        SHAP value'
+      limits:
+      - 0
+      - 0.25
+      breaks:
+      - 0
+      - 0.1
+      - 0.2
+      tick_labels:
+      - '0'
+      - '0.1'
+      - '0.2'
+    COR:
+      title: Average correlation
+      limits:
+      - 0
+      - 0.22
+      breaks:
+      - 0
+      - 0.1
+      - 0.2
+      tick_labels:
+      - '0'
+      - '0.1'
+      - '0.2'
+    VIF:
+      title: 'Average variance
+
+        inflation factor'
+      limits:
+      - 1
+      - 100
+      breaks:
+      - 1
+      - 10
+      - 100
+      tick_labels:
+      - '1'
+      - '10'
+      - '100'
+    ASM:
+      title: 'Adjusted stability
+
+        measure'
+      limits:
+      - 0
+      - 1
+      breaks:
+      - 0
+      - 0.5
+      - 1
+      tick_labels:
+      - '0'
+      - '0.5'
+      - '1.0'
+    JI:
+      title: Jaccard index
+      limits:
+      - 0
+      - 1
+      breaks:
+      - 0
+      - 0.5
+      - 1
+      tick_labels:
+      - '0'
+      - '0.5'
+      - '1.0'
+    ORIGINAL_FEATURE_COUNT:
+      title: Selected variables
+      limits:
+      - 0
+      - 100
+      breaks:
+      - 0
+      - 50
+      - 100
+      tick_labels:
+      - '0'
+      - '50'
+      - '100'

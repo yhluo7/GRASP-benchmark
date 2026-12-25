@@ -1,4 +1,4 @@
-# Support recovery, prediction, and cross-setting performance in one figure.
+
 text_color <- function(values, palette) {
   colors <- rep('#D9D9D9',length(values)); valid <- is.finite(values)
   rgb <- grDevices::colorRamp(unlist(palette),space='Lab')(values[valid])
@@ -45,7 +45,7 @@ prepare_composite <- function(folder,cfg,allow_partial=FALSE) {
   cells <- cells[order(match(cells$scenario,conditions$scenario),match(cells$method,methods)),]
   cells$x <- match(cells$rho,unlist(cfg$design$rho))+(match(cells$bayes_r,unlist(cfg$design$bayes_risk))-1)*(3+style$risk_gap)
   position <- match(cells$method,methods); highlighted <- match(cfg$plot$highlight_method,methods)
-  # Isolate the highlighted row even when a preliminary run ranks it below first place.
+
   cells$y <- length(methods)+1-position-style$group_gap_rows*(position>highlighted)
   if(highlighted>1) cells$y <- cells$y-style$group_gap_rows*(position>=highlighted)
   cells$is_col_max <- is.finite(cells$mean) & abs(cells$mean-ave(cells$mean,cells$scenario,FUN=function(x) if(any(is.finite(x))) max(x,na.rm=TRUE) else NA_real_))<=1e-12
@@ -209,7 +209,7 @@ plot_main <- function(args=commandArgs(trailingOnly=TRUE)) {
   if(is.null(result)) stop('--result-dir is required')
   result <- normalizePath(result,mustWork=TRUE)
   if(is.null(output)) output <- file.path(result,'figures')
-  # Resolve a nonexistent output through its nearest existing ancestor, including symlinks.
+
   canonical <- function(path) {
     suffix <- character()
     while(!file.exists(path)) { suffix <- c(basename(path),suffix); path <- dirname(path) }

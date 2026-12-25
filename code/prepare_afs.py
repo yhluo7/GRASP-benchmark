@@ -1,4 +1,4 @@
-"""Obtain AFS from its authors and prepare the local TensorFlow 2 dependency."""
+
 
 import argparse
 from pathlib import Path
@@ -15,7 +15,7 @@ DEFAULT_DESTINATION = (
 
 
 def prepare_model(source):
-    """Apply the TensorFlow changes used by the benchmark's AFS implementation."""
+
     replacements = {
         "tf.app.flags": "tf.compat.v1.app.flags",
         "tf.placeholder": "tf.compat.v1.placeholder",
@@ -59,14 +59,14 @@ def prepare_model(source):
 
 
 def prepare_utils(source):
-    """Keep the batch iterator without the unused matplotlib example helper."""
+
     source = source.replace("import matplotlib.pyplot as plt\n", "")
     source = source.replace("from matplotlib.ticker import MultipleLocator,FixedLocator\n", "")
     return source.split("def show_result(", 1)[0].rstrip() + "\n"
 
 
 def prepare(destination):
-    """Download missing files; preserve every existing local AFS installation."""
+
     paths = [destination / name for name in ("model.py", "utils.py")]
     if all(path.is_file() for path in paths):
         print(f"Existing AFS files preserved: {destination}")
@@ -93,7 +93,7 @@ def prepare(destination):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser()
     parser.add_argument(
         "--destination", type=Path, default=DEFAULT_DESTINATION,
         help="Local AFS directory (default: compare_model/AAAI-2019-AFS-master)",

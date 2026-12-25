@@ -1,0 +1,168 @@
+{
+  "predictors": [
+    "Age",
+    "Cancer",
+    "Gender",
+    "HF",
+    "LP",
+    "MCHC",
+    "Pulse",
+    "RBC",
+    "RCDW",
+    "Basophil_count"
+  ],
+  "variables": {
+    "Age": {
+      "nhanes_encoded": "num__RIDAGEYR",
+      "nhanes_raw": "RIDAGEYR",
+      "ukb_raw": "p21003_i0",
+      "type": "continuous",
+      "display_name": "Age",
+      "cuts": [
+        "-inf",
+        30,
+        40,
+        50,
+        60,
+        70,
+        "inf"
+      ]
+    },
+    "Cancer": {
+      "nhanes_encoded": "cat__MCQ220_2.0",
+      "nhanes_raw": "MCQ220",
+      "ukb_raw": "cancer",
+      "type": "binary",
+      "display_name": "Cancer",
+      "nhanes_to_clinical": {
+        "0": 1,
+        "1": 0
+      },
+      "encoded_labels": {
+        "0": "Yes",
+        "1": "No"
+      }
+    },
+    "Gender": {
+      "nhanes_encoded": "cat__RIAGENDR_2.0",
+      "nhanes_raw": "RIAGENDR",
+      "ukb_raw": "p31",
+      "type": "binary",
+      "display_name": "Gender",
+      "nhanes_to_clinical": {
+        "0": 1,
+        "1": 0
+      },
+      "encoded_labels": {
+        "0": "Male",
+        "1": "Female"
+      }
+    },
+    "HF": {
+      "nhanes_encoded": "cat__MCQ160B_2.0",
+      "nhanes_raw": "MCQ160B",
+      "ukb_raw": "heart",
+      "type": "binary",
+      "display_name": "HF",
+      "nhanes_to_clinical": {
+        "0": 1,
+        "1": 0
+      },
+      "encoded_labels": {
+        "0": "Yes",
+        "1": "No"
+      }
+    },
+    "LP": {
+      "nhanes_encoded": "num__LBXLYPCT",
+      "nhanes_raw": "LBXLYPCT",
+      "ukb_raw": "p30180_i0",
+      "type": "continuous",
+      "display_name": "LP",
+      "cuts": [
+        "-inf",
+        26,
+        "inf"
+      ]
+    },
+    "MCHC": {
+      "nhanes_encoded": "num__LBXMC",
+      "nhanes_raw": "LBXMC",
+      "ukb_raw": "p30060_i0",
+      "type": "continuous",
+      "display_name": "MCHC",
+      "cuts": [
+        "-inf",
+        34,
+        "inf"
+      ]
+    },
+    "Pulse": {
+      "nhanes_encoded": "num__BPXPLS",
+      "nhanes_raw": "BPXPLS",
+      "ukb_raw": "p102",
+      "type": "continuous",
+      "display_name": "Pulse",
+      "cuts": [
+        "-inf",
+        77,
+        "inf"
+      ]
+    },
+    "RBC": {
+      "nhanes_encoded": "num__LBXRBCSI",
+      "nhanes_raw": "LBXRBCSI",
+      "ukb_raw": "p30010_i0",
+      "type": "continuous",
+      "display_name": "RBC",
+      "cuts": [
+        "-inf",
+        4,
+        "inf"
+      ]
+    },
+    "RCDW": {
+      "nhanes_encoded": "num__LBXRDW",
+      "nhanes_raw": "LBXRDW",
+      "ukb_raw": "p30070_i0",
+      "type": "continuous",
+      "display_name": "RCDW",
+      "cuts": [
+        "-inf",
+        13,
+        "inf"
+      ]
+    },
+    "Basophil_count": {
+      "nhanes_raw": "LBDBANO",
+      "display_name": "BASO",
+      "nhanes_encoded": "num__LBDBANO",
+      "ukb_raw": "p30160_i0",
+      "type": "continuous",
+      "cuts": [
+        "-inf",
+        0,
+        "inf"
+      ]
+    }
+  },
+  "year_num": 5,
+  "horizon_months": 60,
+  "nhanes_mode": "",
+  "ukb_mode": "",
+  "paths": {
+    "nhanes": "",
+    "nhanes_output": "results/clinical/nhanes",
+    "shap_output": "results/shap",
+    "visual_dictionary": "",
+    "nhanes_demographics": "",
+    "nhanes_smoking": "",
+    "ukb_data": "",
+    "ukb_input": "",
+    "ukb_processed": "",
+    "ukb_raw": "",
+    "ukb_subgroups": "",
+    "ukb_output": "results/clinical/ukb",
+    "subgroup_output": "results/clinical/subgroups"
+  }
+}

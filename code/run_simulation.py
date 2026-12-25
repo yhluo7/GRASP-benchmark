@@ -1,4 +1,4 @@
-"""Run, resume, or summarize the categorical-factor simulation benchmark."""
+
 
 import os
 
@@ -116,7 +116,7 @@ def run_task(output, cfg, task, methods, resume):
                 pd.DataFrame({"encoded_column": columns}).to_csv(folder / "selected_features.csv", index=False)
                 write_json(folder / "result.json", asdict(result))
                 write_json(folder / "metrics.json", dict(status="completed", **selection_metrics(result, mapping, truth)))
-                # A new selection invalidates the previous readout even under --resume.
+
                 (folder / "readout_metrics.json").unlink(missing_ok=True)
         except Exception as error:
             succeeded = False
@@ -166,7 +166,7 @@ def aggregate(output, cfg, phase):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser()
     parser.add_argument("--config", default=str(ROOT / "simulation_config.yml"))
     parser.add_argument("--output", type=Path, default=ROOT / "results/formal")
     parser.add_argument("--workers", type=int, default=1)
@@ -209,7 +209,7 @@ def main(argv=None):
         if output.exists() and any(output.iterdir()) and not args.resume:
             raise ValueError("Use --resume or a new output directory")
         output.mkdir(parents=True, exist_ok=True)
-        # Calibrate each signal structure once before workers generate independent datasets.
+
         calibration_dir = output / "calibrations"
         calibration_dir.mkdir(exist_ok=True)
         for task in tasks:

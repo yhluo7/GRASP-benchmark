@@ -9,7 +9,7 @@ PROTOCOL = "literature-meier-v1"
 
 
 def seed(root, *coordinates):
-    """Derive reproducible streams from integer coordinates, independent of Python hash randomization."""
+
     return int(np.random.SeedSequence([root, *coordinates]).generate_state(1)[0])
 
 
@@ -103,7 +103,7 @@ def factor_contrasts(n, rho, rng):
     covariance = rho ** np.abs(np.arange(9)[:, None] - np.arange(9))
     latent = rng.multivariate_normal(np.zeros(9), covariance, size=n)
     levels = np.digitize(latent, norm.ppf([0.25, 0.5, 0.75]))
-    # Level four supplies the negative baseline for sum-to-zero contrasts.
+
     return np.stack(
         [(levels == k).astype(float) - (levels == 3) for k in range(3)], axis=2
     )
@@ -175,7 +175,7 @@ def calibrate_literature(design, task):
         raise ValueError(
             "Cannot bracket the Bayes-risk calibration root; retain the original seed"
         )
-    # Calibrate a fixed signal without redrawing its coefficients.
+
     scale = brentq(difference, 0.0, upper, xtol=1e-12)
     risks = expit(-np.abs(scale * scores))
     mcse = float(risks.std(ddof=1) / np.sqrt(n))
@@ -262,7 +262,7 @@ def generate(design, task, calibration=None):
 
 
 def design_parameters(cfg):
-    """Translate the public YAML into the generator's numerical design."""
+
     design = cfg["design"]
     return dict(
         root_seed=cfg["seed"]["root_seed"],
